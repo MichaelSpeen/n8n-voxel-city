@@ -43,6 +43,9 @@ app.get(/^\/(?!api|hook|socket\.io).*/, (_req, res) => {
 // workflowCache[token:workflowId] = { nodes, connections, workflowName }
 const workflowCache = new Map();
 
+// latestWorkflow[token] = workflowId  (most recently seen for that token)
+const latestWorkflow = new Map();
+
 // activePollers[token:workflowId] = AbortController (to cancel polling)
 const activePollers = new Map();
 
@@ -57,6 +60,15 @@ io.on('connection', (socket) => {
 });
 
 // ─── REST API: cached workflow structure ─────────────────────────────────────
+
+app.get('/api/workflow/:token/latest', (req, res) => {
+  const { token } = req.params;
+  const workflowId = latestWorkflow.get(token);
+  if (!workflowId) return res.status(404).json({ error: 'not found' });
+  const data = workflowCache.get(`${token}:${workflowId}`);
+  if (!data) return res.status(404).json({ error: 'not found' });
+  res.json(data);
+});
 
 app.get('/api/workflow/:token/:id', (req, res) => {
   const key = `${req.params.token}:${req.params.id}`;
@@ -96,6 +108,7 @@ function handleWorkflow(token, { workflowId, workflowName, nodes, connections })
   const key = `${token}:${workflowId}`;
   const data = { workflowId, workflowName, nodes, connections };
   workflowCache.set(key, data);
+  latestWorkflow.set(token, workflowId);
   // Notify any open UI tabs that the workflow structure arrived
   io.to(token).emit('workflow', data);
 }

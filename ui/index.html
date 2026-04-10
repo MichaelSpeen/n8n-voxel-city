@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n8n Voxel City</title>
+
+  <!-- NES.css — retro pixel UI -->
+  <link rel="stylesheet"
+    href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css" />
+
+  <!-- Google Font: Press Start 2P -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+        rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a1a;
+      overflow: hidden;
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    #city-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Overlay — shown while waiting or loading */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 26, 0.85);
+      z-index: 10;
+    }
+
+    #overlay .nes-container {
+      max-width: 480px;
+      text-align: center;
+      color: #00ff88;
+      background: #0d0d1e;
+      border-color: #00ff88;
+    }
+
+    #overlay h2 {
+      font-size: 0.75rem;
+      margin-bottom: 1rem;
+      color: #ffee00;
+    }
+
+    #overlay-msg {
+      font-size: 0.6rem;
+      line-height: 1.8;
+      color: #aaffcc;
+    }
+
+    /* HUD — token info, top-left */
+    #hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 5;
+      font-size: 0.45rem;
+      color: #556;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="city-canvas"></canvas>
+
+  <!-- Waiting overlay -->
+  <div id="overlay">
+    <div class="nes-container with-title is-dark">
+      <p class="title">n8n Voxel City</p>
+      <p id="overlay-msg">Loading…</p>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    token: <span id="hud-token"></span>
+  </div>
+
+  <!-- Socket.io client (served by relay server) -->
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- App entry point -->
+  <script type="module" src="./main.js"></script>
+
+  <script>
+    // Show current token in HUD
+    const tok = window.location.pathname.replace(/^\//, '').split('/')[0] || 'local';
+    document.getElementById('hud-token').textContent = tok;
+  </script>
+
+</body>
+</html>
